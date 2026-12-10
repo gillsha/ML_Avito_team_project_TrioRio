@@ -1,0 +1,184 @@
+{
+  "protocol_sha256": "ed65b0fe223f6c0821d98e7a6bd4fa2cc419d1485d69bab4c49b090348e84b76",
+  "selection": {
+    "study": "Does an explicit instruction to prioritise past purchase categories change nDCG@10 on the same ordered Popularity candidates?",
+    "development_commit": "e201b5f",
+    "development_users": 100,
+    "development_ndcg_at_10": {
+      "original": 0.03362199354339085,
+      "category": 0.022541434545423168
+    },
+    "submission": "original",
+    "reason": "Higher all-user nDCG@10 in the paired development comparison. The official results cannot change this choice.",
+    "intervention": "category",
+    "matched_order": "popularity",
+    "candidate_count": 50,
+    "reference_ranker_candidates": "cbf",
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "category_instruction_sha256": "fc086232a21eb92582f1ca76611c40b8d9c2ef1765575412444e74826439f53b",
+    "protocol_sha256": "ed65b0fe223f6c0821d98e7a6bd4fa2cc419d1485d69bab4c49b090348e84b76",
+    "fallback": "First ten candidates in the original order if validation fails or the context limit is exceeded. Infrastructure errors stop the run.",
+    "decoding": "Greedy, thinking disabled, 512 new tokens, 8192 total tokens, 15 recent Buy events"
+  },
+  "metrics": {
+    "cbf": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.03207602198859759,
+      "ndcg_at_10_nonempty": 0.21527531535971536
+    },
+    "latest_buy": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.06558024052531937,
+      "ndcg_at_10_nonempty": 0.44013584245180787
+    },
+    "latest_buy_or_sell": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.06426977017007388,
+      "ndcg_at_10_nonempty": 0.43134073939646894
+    },
+    "popularity": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.020800467154009163,
+      "ndcg_at_10_nonempty": 0.13960045069804808
+    },
+    "latest_llm_encoder_fill": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.06525523165570854,
+      "ndcg_at_10_nonempty": 0.43795457487052714
+    },
+    "llmrank": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.034236611456558264,
+      "ndcg_at_10_nonempty": 0.2297759158158273
+    },
+    "original": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.03495497063059229,
+      "ndcg_at_10_nonempty": 0.23459711832612273
+    },
+    "category": {
+      "users": 1000,
+      "nonempty_truth_users": 149,
+      "empty_truth_users": 851,
+      "ndcg_at_10": 0.03482870808853541,
+      "ndcg_at_10_nonempty": 0.23374971871500275
+    }
+  },
+  "output_validation": {
+    "original": {
+      "users": 1000,
+      "fallbacks": 191,
+      "repairs": 0,
+      "reasons": {
+        "ISIN outside candidate set": 168,
+        "Duplicate ISINs": 21,
+        "Expected exactly ten string ISINs": 2
+      }
+    },
+    "category": {
+      "users": 1000,
+      "fallbacks": 171,
+      "repairs": 205,
+      "reasons": {
+        "ISIN outside candidate set": 144,
+        "Duplicate ISINs": 27
+      }
+    },
+    "llmrank": {
+      "users": 1000,
+      "fallbacks": 286,
+      "repairs": 0,
+      "reasons": {
+        "ValueError: ISIN outside candidate set": 235,
+        "ValueError: Expected exactly ten string ISINs": 6,
+        "ValueError: Duplicate ISINs": 36,
+        "ValueError: Prompt exceeds the fixed context budget; reduce candidate/history count": 9
+      }
+    }
+  },
+  "original_minus_encoder": -0.03030026102511625,
+  "category_minus_original": -0.00012626254205688053,
+  "improved": 18,
+  "worsened": 15,
+  "unchanged": 967,
+  "served_order_changed": 629,
+  "failure_case": {
+    "record_number_one_based": 14,
+    "relevant_assets": 5,
+    "relevant_in_top50": 4,
+    "category": {
+      "relevant_positions": [
+        1
+      ],
+      "ndcg_at_10": 0.3391602052736161,
+      "fallback": true,
+      "error": "ISIN outside candidate set",
+      "repaired": false
+    },
+    "original": {
+      "relevant_positions": [
+        1,
+        3,
+        10
+      ],
+      "ndcg_at_10": 0.6067795937417813,
+      "fallback": false,
+      "error": null,
+      "repaired": false
+    }
+  },
+  "asset_fields_audited": 375823,
+  "matched_order": "Popularity first 10 of the same ordered 50",
+  "independent_verification": "Both means agree within 1e-14 for both study CSVs. All rows match served orders.",
+  "study_timing": {
+    "inference_command_seconds": 4203.9873662909995,
+    "joint_generation_seconds": 4191.606355916003,
+    "prefix_precompute_seconds": 10.973747624997486,
+    "prefix_tokens": {
+      "category": 3815,
+      "original": 3743
+    },
+    "resumed_batches": 0,
+    "users_per_variant": 1000
+  },
+  "reference_timing": {
+    "batch_generation_seconds": 4303.458914329982,
+    "resumed_batches": 0,
+    "users": 1000,
+    "unique_prompts": 897,
+    "duplicate_prompts": 103,
+    "over_budget": 9
+  },
+  "sha256": {
+    "submission/predictions.csv": "cd7ac8e5b8dd1c85622d9d0dfedd122c50fb5e65069e99a61230f6568377d731",
+    "submission/evaluation.json": "c150eea73b760892901ee1d13532dc9c3b11753fe839909898775b26dd211897",
+    "pair/prompts.jsonl": "c92e14cd1ccd08a9b040d7f168b03b4a2861022918b592dc1fb2c90360146f50",
+    "pair/input_audit.json": "f1689b884b50871edf9fa63f16aa8f5c97d90d21c0a93acad4b5198a516a30ad",
+    "pair/expected_ranker_protocol.json": "fa64ba636289c7e5c14c7bc7d9532ab1dc6f53710ce934d6a68e114ef141a169",
+    "pair/inference/settings.json": "10dd06493ef731fe3860fe1cebe42d6c6fa76ec3e228e8cae9660afa278e4bbc",
+    "pair/inference/original_responses.jsonl": "3060729608a3951dfcb44788eb9f8ed0d98f5cd13e7163f85d1578070538f401",
+    "pair/inference/category_responses.jsonl": "61b2ee6e2017c7380d79c2892d22bf39f207033e18a2c099c28180009f49dde4",
+    "pair/category/predictions.csv": "063ca57dff351c6ad6e145d5ae9174b65db8c27fd497e835bce497a10aa15710",
+    "pair/category/evaluation.json": "928be765bbc9d89136f7a5cadd6af32b0ab70ecdcf2111346be9da58e4875dc9",
+    "ranker/evaluation.json": "5a404c746f910aaf24c8cc49a2c56b1998f2db1787b04dcf369efe009fd472a9",
+    "ranker/ranker_prompts.jsonl": "2ff38b5f715c56359fafe887ef2aa41620b78aa16d301e14fb6e88f73e04fee1",
+    "ranker/generations.jsonl": "8cec7ef59518867a6c7a0b28f8408db18921963f24f3beadf052e134ae33065a",
+    "ranker/final_responses.jsonl": "85a32525279689c740ddf229c9eed0af91a1296ddfd0b55139966f8aa0a79f16",
+    "ranker/predictions.csv": "c1030607f39d6a60ac90dfddb1f662940033f3d69a8268fe81126a178ec12c18"
+  }
+}

@@ -2,7 +2,13 @@
 
 AVITO LLM4Rec team project by Polina, Katya and Liza. We test how explicit risk-profile and purchase-category instructions affect LLM reranking of financial assets.
 
-## Experiments
+## Official AVITO evaluation
+
+The Original prompt on 50 Popularity candidates scored **0.034955 nDCG@10** across 1,000 users and **0.234597** across the 149 users with eligible purchases. Adding category guidance changed the overall mean by −0.000126. The submitted method was selected on development data before this evaluation.
+
+[Results, failure case and run commands](final/README.md) · [Frozen choice](final/selection.json) · [Evaluator output](final/evaluation.json) · [Full-precision comparisons](final/summary.json)
+
+## Development experiments
 
 | Experiment | Author | Original nDCG@10 | Modified nDCG@10 | Reproduction |
 | --- | --- | ---: | ---: | --- |
@@ -13,7 +19,9 @@ These are all-user development scores on 100 FAR-Trans users, 11 with eligible p
 
 ## Verification
 
-The Risk experiment's saved responses, replay outputs and failure cases are in the team-held HW3 archive. The Category README describes its separate private run artifacts. Polina is assigned to verify the exact final prediction file against the official evaluator and reconcile both nDCG@10 metrics with the paper. Official AVITO results are pending.
+Risk affected three development users, including one switch from fallback to a valid model response. This small negative result is specific to the tested prompt and cohort. The team-held HW3 archive contains the Risk evidence for `3670d76`. The Category README describes the separate development evidence for `e201b5f`.
+
+The final run used code commit `ae3adaef95f1ae7f80be8f96d4942d7cd8b2a864`. The official evaluator verified the 10,000 rows in the Original submission. The [independent check](final/evidence.py) confirmed both nDCG@10 means from the source transactions and matched each CSV entry to its served order. The evaluator output records the exact file hash.
 
 [Course project instructions](https://github.com/dryjins/RecSys-LLMs/blob/main/project/far-trans/instructions/project_GSB_AVITO.md) · [FAR-Trans dataset](https://researchdata.gla.ac.uk/1658/)
           
