@@ -60,7 +60,8 @@ def prepare(args):
     args.horizon_days = 30
     args.max_users = 100
     args.candidate_count = CANDIDATE_COUNT
-    starter, assets, history, _, contexts, baseline, events, pop, manifest = data_adapter.load(args)
+    bundle = data_adapter.load(args)
+    assets, manifest = bundle[1], bundle[-1]
     proto = json.loads((args.baseline_dir / 'protocol.json').read_text())
     original_hash = proto.pop('protocol_hash')
     assert original_hash == digest(proto)
@@ -71,7 +72,13 @@ def prepare(args):
     assert proto['candidate_count'] == CANDIDATE_COUNT and proto['k'] == 10
     assert proto['source_sha256'] == manifest['data_sha256']
 
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+    write_prompts(bundle, proto, args.output_dir)
+
+
+def write_prompts(bundle, proto, output_dir):
+    """Build the same pair for a validated teaching or official data bundle."""
+    starter, assets, history, _, contexts, baseline, events, pop, _ = bundle
+    output_dir.mkdir(parents=True, exist_ok=True)
     candidates, requests = {}, []
     instruction = (ROOT / 'category_instruction.txt').read_text().strip()
     for uid, context in contexts.items():
@@ -91,8 +98,8 @@ def prepare(args):
                          'category': prefix + ' ' + instruction + '\n' + payload})
     proto.update(ranker_candidate_source='popularity', ranker_candidates_sha256=digest(candidates))
     proto['protocol_hash'] = digest(proto)
-    write_json(args.output_dir / 'expected_ranker_protocol.json', proto)
-    write_jsonl(args.output_dir / 'prompts.jsonl', requests)
+    write_json(output_dir / 'expected_ranker_protocol.json', proto)
+    write_jsonl(output_dir / 'prompts.jsonl', requests)
     print(f'Prepared {len(requests)} users, candidate SHA-256 {digest(candidates)}', flush=True)
 
 
