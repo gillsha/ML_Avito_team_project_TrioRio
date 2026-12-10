@@ -1,0 +1,21 @@
+{
+  "study": "Does an explicit instruction to prioritise past purchase categories change nDCG@10 on the same ordered Popularity candidates?",
+  "development_commit": "e201b5f",
+  "development_users": 100,
+  "development_ndcg_at_10": {
+    "original": 0.03362199354339085,
+    "category": 0.022541434545423168
+  },
+  "submission": "original",
+  "reason": "Higher all-user nDCG@10 in the paired development comparison. The official results cannot change this choice.",
+  "intervention": "category",
+  "matched_order": "popularity",
+  "candidate_count": 50,
+  "reference_ranker_candidates": "cbf",
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "category_instruction_sha256": "fc086232a21eb92582f1ca76611c40b8d9c2ef1765575412444e74826439f53b",
+  "protocol_sha256": "ed65b0fe223f6c0821d98e7a6bd4fa2cc419d1485d69bab4c49b090348e84b76",
+  "fallback": "First ten candidates in the original order if validation fails or the context limit is exceeded. Infrastructure errors stop the run.",
+  "decoding": "Greedy, thinking disabled, 512 new tokens, 8192 total tokens, 15 recent Buy events"
+}

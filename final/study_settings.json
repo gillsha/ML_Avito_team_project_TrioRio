@@ -1,0 +1,38 @@
+{
+  "model_id": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "model_files_sha256": {
+    "config.json": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model-00001-of-00002.safetensors": "169ad53ec313c3a34b06c0809216e4fc072cce444a5d4ff2b59690d064130ed5",
+    "model-00002-of-00002.safetensors": "912becff8d60672aa8628ef08c05898d9adf17c2ad4ae3caf99b065622fdeff9"
+  },
+  "device": "Apple GPU (MLX Metal)",
+  "hardware": "Apple M3 Pro, 36 GB",
+  "system": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.2",
+  "packages": {
+    "mlx": "0.32.4",
+    "mlx-metal": "0.32.4",
+    "mlx-lm": "0.28.4",
+    "transformers": "4.57.6",
+    "tokenizers": "0.22.2"
+  },
+  "dtype": "bfloat16 (unquantized upstream weights)",
+  "sampler_temperature": 0.0,
+  "thinking": false,
+  "max_new_tokens": 512,
+  "context_limit": 8192,
+  "prefill_cache": "common token prefix, independently for each prompt variant",
+  "eos_token_ids": [
+    151645,
+    151643
+  ],
+  "history_events": 15,
+  "users_per_batch": 4,
+  "pilot_users": 0,
+  "protocol_hash": "847e9bbe35a8cf7002f1ac1244520423693a202172cee561c3befbe758adcbcc",
+  "prompts_sha256": "c92e14cd1ccd08a9b040d7f168b03b4a2861022918b592dc1fb2c90360146f50",
+  "category_instruction_sha256": "fc086232a21eb92582f1ca76611c40b8d9c2ef1765575412444e74826439f53b"
+}
