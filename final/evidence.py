@@ -1,14 +1,12 @@
 """Cross-check the exact submission and preserve evidence for the paper."""
 import csv
+import hashlib
 import json
 import math
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
-
-import analyze_a08
-import rank_a08 as study
 
 
 def read(path):
@@ -23,25 +21,35 @@ def ndcg(order, relevant):
 
 
 def check_file(path, report, users, truth, responses):
-    if report['predictions_sha256'] != study.file_hash(path):
-        raise ValueError('The evaluated CSV has changed')
+    with path.open('rb') as stream:
+        if report['predictions_sha256'] != hashlib.file_digest(stream, 'sha256').hexdigest():
+            raise ValueError('The evaluated CSV has changed')
+    metrics = report['metrics']
+    if len(set(users)) != 1000 or len(users) != 1000 or metrics['users'] != 1000:
+        raise ValueError('Expected 1,000 distinct official users')
+    scores = []
     with path.open(newline='', encoding='utf-8') as stream:
         reader = csv.reader(stream)
-        assert next(reader) == ['method', 'user_id', 'rank', 'ISIN']
+        if next(reader, None) != ['method', 'user_id', 'rank', 'ISIN']:
+            raise ValueError('Unexpected CSV header')
         for uid, response in zip(users, responses, strict=True):
-            for i, asset in enumerate(response['ranked_ids'], 1):
-                if next(reader) != [report['method'], uid, str(i), asset]:
+            if response.get('user_id') != uid or response.get('variant') != report['method']:
+                raise ValueError('Response user_id or variant differs from the expected CSV group')
+            order = response['ranked_ids']
+            if len(order) != 10 or len(set(order)) != 10:
+                raise ValueError('Expected ten distinct recommendations')
+            for i, asset in enumerate(order, 1):
+                if next(reader, None) != [report['method'], uid, str(i), asset]:
                     raise ValueError('CSV differs from the served recommendations')
-        assert next(reader, None) is None
-    scores = [ndcg(r['ranked_ids'], truth[r['user_id']])[1] for r in responses]
-    primary = math.fsum(scores) / len(users)
+            scores.append(ndcg(order, truth[uid])[1])
+        if next(reader, None) is not None:
+            raise ValueError('Unexpected trailing CSV rows')
     buyers = sum(bool(truth[uid]) for uid in users)
-    secondary = math.fsum(scores) / buyers
-    metrics = report['metrics']
-    assert len(users) == metrics['users'] == 1000
-    assert buyers == metrics['nonempty_truth_users'] == 149
-    assert math.isclose(primary, metrics['ndcg_at_10'], rel_tol=0, abs_tol=1e-14)
-    assert math.isclose(secondary, metrics['ndcg_at_10_nonempty'], rel_tol=0, abs_tol=1e-14)
+    if buyers != 149 or metrics['nonempty_truth_users'] != buyers:
+        raise ValueError('Unexpected number of buyers')
+    for key, count in [('ndcg_at_10', len(users)), ('ndcg_at_10_nonempty', buyers)]:
+        if not math.isclose(math.fsum(scores) / count, metrics[key], rel_tol=0, abs_tol=1e-14):
+            raise ValueError(f'Independent score differs from evaluator: {key}')
     return scores
 
 
@@ -52,6 +60,9 @@ def diagnostics(rows):
 
 
 def summarize(args):
+    import analyze_a08
+    import rank_a08 as study
+
     out = args.outputs
     pair = out / 'pair'
     submission = out / 'submission'

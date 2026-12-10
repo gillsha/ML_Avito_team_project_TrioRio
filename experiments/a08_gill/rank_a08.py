@@ -157,22 +157,15 @@ def generate_batch(model, tokenizer, tasks, tokenized, prefix_lengths, caches):
     return tokens, raw, elapsed
 
 
-def infer(args):
+def inference_settings(args, protocol):
+    """Fingerprint the actual inputs and runtime without loading model weights into MLX."""
     work_dir = args.output_dir
-    requests = read_jsonl(work_dir / 'prompts.jsonl')
-    protocol = json.loads((work_dir / 'expected_ranker_protocol.json').read_text())
-    assert [request['user_id'] for request in requests] == protocol['users']
-    requests = requests[:args.pilot_users] if args.pilot_users else requests
-    out = work_dir / ('pilot' if args.pilot_users else 'inference')
-    out.mkdir(exist_ok=True)
-    parts = out / 'batches'
-    parts.mkdir(exist_ok=True)
     model_files = {name: file_hash(args.model_dir / name) for name in (
         'config.json', 'tokenizer.json', 'tokenizer_config.json', *WEIGHT_SHA256)}
     for name, expected in WEIGHT_SHA256.items():
         if model_files[name] != expected:
             raise ValueError(f'Model shard {name} does not match the pinned revision')
-    settings = {
+    return {
         'model_id': MODEL, 'revision': REVISION,
         'model_files_sha256': model_files,
         'device': 'Apple GPU (MLX Metal)', 'hardware': args.hardware,
@@ -189,6 +182,19 @@ def infer(args):
         'prompts_sha256': file_hash(work_dir / 'prompts.jsonl'),
         'category_instruction_sha256': file_hash(ROOT / 'category_instruction.txt'),
     }
+
+
+def infer(args):
+    work_dir = args.output_dir
+    requests = read_jsonl(work_dir / 'prompts.jsonl')
+    protocol = json.loads((work_dir / 'expected_ranker_protocol.json').read_text())
+    assert [request['user_id'] for request in requests] == protocol['users']
+    requests = requests[:args.pilot_users] if args.pilot_users else requests
+    out = work_dir / ('pilot' if args.pilot_users else 'inference')
+    out.mkdir(exist_ok=True)
+    parts = out / 'batches'
+    parts.mkdir(exist_ok=True)
+    settings = inference_settings(args, protocol)
     metadata_path = out / 'settings.json'
     if metadata_path.exists() and json.loads(metadata_path.read_text()) != settings:
         raise ValueError(f'Existing batch records in {out} have different settings')

@@ -103,16 +103,43 @@ def evaluate(args, csv_file, output):
     return report
 
 
-def score_pair(args):
+def validate_settings(saved, current=None):
+    """Check the frozen study design on replay, plus the live runtime on resume."""
+    frozen = read(HERE / 'study_settings.json')
+    runtime = {'hardware', 'system', 'python', 'packages'}
+    for key in sorted(frozen):
+        # CPU-only scoring may replay a run produced on another machine.
+        require(key in saved and (key in runtime or saved[key] == frozen[key]),
+                f'Unexpected study setting: {key}')
+    if current is not None:
+        changed = sorted(k for k in saved.keys() | current.keys()
+                         if k not in saved or k not in current or saved[k] != current[k])
+        require(not changed, f'Cannot reuse inference with different settings: {", ".join(changed)}')
+
+
+def verify_pair(args, hardware=None):
     import analyze_a08
     import rank_a08 as study
-    import ranker
 
     base = args.outputs / 'pair'
     protocol = analyze_a08.load_protocol(base / 'expected_ranker_protocol.json')
     settings = read(base / 'inference' / 'settings.json')
+    validate_settings(settings)
     require(settings['protocol_hash'] == protocol['protocol_hash'] and
             settings['prompts_sha256'] == study.file_hash(base / 'prompts.jsonl'), 'Run identity mismatch')
+    if hardware is not None:
+        options = SimpleNamespace(output_dir=base, model_dir=args.model_dir, hardware=hardware,
+                                  users_per_batch=4, pilot_users=0)
+        validate_settings(settings, study.inference_settings(options, protocol))
+    return protocol
+
+
+def score_pair(args, hardware=None):
+    protocol = verify_pair(args, hardware)
+    import rank_a08 as study
+    import ranker
+
+    base = args.outputs / 'pair'
     prompts = study.read_jsonl(base / 'prompts.jsonl')
     require([p['user_id'] for p in prompts] == args.users_file.read_text().splitlines(), 'Prompt coverage')
     submission = args.outputs / 'submission'
@@ -158,7 +185,7 @@ def run_all(args, hardware):
     timing = args.outputs / 'pair' / 'inference' / 'timing.json'
     if not timing.exists():
         subprocess.run(inference, check=True)
-    score_pair(args)
+    score_pair(args, hardware)
     subprocess.run([sys.executable, '-B', HERE / 'run.py', 'ranker',
                     '--work', args.outputs.parent], check=True)
     from evidence import summarize
@@ -183,9 +210,11 @@ def main():
     elif options.stage == 'score':
         score_pair(args)
     elif options.stage == 'ranker':
+        verify_pair(args)
         from reference import run_reference
         run_reference(args)
     else:
+        verify_pair(args)
         from evidence import summarize
         summarize(args)
 
